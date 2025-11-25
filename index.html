@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Meus Treinos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #111;
+      color: #f5f5f5;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card {
+      border-radius: 8px;
+      padding: 12px;
+      background: #1e1e1e;
+      border: 1px solid #333;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .back-btn {
+      margin-bottom: 8px;
+      background: #444;
+      color: #fff;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+
+    .input-row label {
+      font-size: 0.8rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .input-row input {
+      width: 100%;
+      padding: 4px 6px;
+      border-radius: 4px;
+      border: 1px solid #555;
+      background: #111;
+      color: #f5f5f5;
+      font-size: 0.9rem;
+    }
+
+    .timer {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .timer-display {
+      min-width: 52px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Meus Treinos</h1>
+    </header>
+
+    <main>
+      <!-- Tela 1: lista de treinos -->
+      <section id="treinos-view">
+        <h2>Escolha o treino</h2>
+        <div id="treinos-list" class="list"></div>
+      </section>
+
+      <!-- Tela 2: exercícios de um treino -->
+      <section id="exercicios-view" class="hidden">
+        <button id="back-to-treinos" class="back-btn">← Voltar</button>
+        <h2 id="treino-nome"></h2>
+        <div id="exercicios-list" class="list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Definição dos treinos e exercícios (versão simples)
+   const treinos = [
+  {
+    id: "costas_ombro_triceps",
+    nome: "Costas, ombro e tríceps",
+    exercicios: [
+      { id: "rosca_punho", nome: "Rosca de punho" },
+      { id: "rosca_inversa_barra_w", nome: "Rosca inversa barra W" },
+      { id: "remada_curvada_barra_reta_pronada", nome: "Remada curvada barra reta pronada" },
+      { id: "remada_alta_triangulo", nome: "Remada alta triângulo" },
+      { id: "remada_baixa_triangulo", nome: "Remada baixa triângulo" },
+      { id: "crucifixo_inverso_polia", nome: "Crucifixo inverso na polia" },
+      { id: "elevacao_lateral", nome: "Elevação lateral" },
+      { id: "triceps_polia_alta", nome: "Tríceps na polia alta" },
+      { id: "triceps_testa", nome: "Tríceps testa" },
+      { id: "cardio", nome: "Cardio" }
+    ]
+  },
+  {
+    id: "peito_ombro_biceps",
+    nome: "Peito, ombro e bíceps",
+    exercicios: [
+      { id: "aquecimento_flexao", nome: "Aquecimento flexão" },
+      { id: "crucifixo_polia_media", nome: "Crucifixo polia média" },
+      { id: "crossover_polia_alta", nome: "Crossover polia alta" },
+      { id: "supino_declinado_alteres", nome: "Supino declinado com halteres" },
+      { id: "desenvolvimento_alteres", nome: "Desenvolvimento com halteres" },
+      { id: "rosca_scott_alteres", nome: "Rosca scott com halteres" },
+      { id: "rosca_direta_polia_baixa_corda", nome: "Rosca direta polia baixa na corda" }
+    ]
+  },
+  {
+    id: "perna_quadriceps",
+    nome: "Perna quadríceps",
+    exercicios: [
+      { id: "extensora_alongamento", nome: "Extensora alongamento" },
+      { id: "agachamento_hack", nome: "Agachamento hack" },
+      { id: "cadeira_extensora", nome: "Cadeira extensora" },
+      { id: "leg_45", nome: "Leg 45" },
+      { id: "abdominal_prancha", nome: "Abdominal e prancha" }
+    ]
+  },
+  {
+    id: "perna_posteriores",
+    nome: "Perna posteriores",
+    exercicios: [
+      { id: "cadeira_flexora", nome: "Cadeira flexora" },
+      { id: "stiff_halteres", nome: "Stiff com halteres" },
+      { id: "elevacao_quadril", nome: "Elevação de quadril" },
+      { id: "agachamento_sumo", nome: "Agachamento sumô" },
+      { id: "cadeira_flexora_2", nome: "Cadeira flexora" }
+    ]
+  }
+];
+
+    let currentTreino = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const treinosView = document.getElementById("treinos-view");
+      const exerciciosView = document.getElementById("exercicios-view");
+      const treinosList = document.getElementById("treinos-list");
+      const exerciciosList = document.getElementById("exercicios-list");
+      const treinoNome = document.getElementById("treino-nome");
+      const backBtn = document.getElementById("back-to-treinos");
+
+      function renderTreinos() {
+        treinosList.innerHTML = "";
+
+        treinos.forEach((treino) => {
+          const btn = document.createElement("button");
+          btn.className = "card btn-primary";
+          btn.textContent = treino.nome;
+          btn.addEventListener("click", () => abrirTreino(treino.id));
+          treinosList.appendChild(btn);
+        });
+      }
+
+      function abrirTreino(treinoId) {
+        currentTreino = treinos.find((t) => t.id === treinoId);
+        if (!currentTreino) return;
+
+        treinoNome.textContent = currentTreino.nome;
+        renderExercicios(currentTreino);
+        treinosView.classList.add("hidden");
+        exerciciosView.classList.remove("hidden");
+      }
+
+      backBtn.addEventListener("click", () => {
+        exerciciosView.classList.add("hidden");
+        treinosView.classList.remove("hidden");
+      });
+
+      function salvarExercicio(treinoId, exercicioId, dados) {
+        const key = `treino_${treinoId}_exercicio_${exercicioId}`;
+        localStorage.setItem(key, JSON.stringify(dados));
+      }
+
+      function carregarExercicio(treinoId, exercicioId) {
+        const key = `treino_${treinoId}_exercicio_${exercicioId}`;
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+
+        try {
+          return JSON.parse(raw);
+        } catch {
+          return null;
+        }
+      }
+
+      function formatarTempo(segundos) {
+        const m = String(Math.floor(segundos / 60)).padStart(2, "0");
+        const s = String(segundos % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function iniciarTimer(displayEl) {
+        const DURACAO = 90; // 1:30
+        let restante = DURACAO;
+
+        if (displayEl.dataset.timerId) {
+          clearInterval(Number(displayEl.dataset.timerId));
+        }
+
+        displayEl.textContent = formatarTempo(restante);
+
+        const id = setInterval(() => {
+          restante--;
+          if (restante <= 0) {
+            clearInterval(id);
+            displayEl.textContent = "00:00";
+            displayEl.dataset.timerId = "";
+            return;
+          }
+          displayEl.textContent = formatarTempo(restante);
+        }, 1000);
+
+        displayEl.dataset.timerId = String(id);
+      }
+
+      function renderExercicios(treino) {
+        exerciciosList.innerHTML = "";
+
+        treino.exercicios.forEach((ex) => {
+          const card = document.createElement("div");
+          card.className = "card";
+
+          const titulo = document.createElement("div");
+          titulo.textContent = ex.nome;
+
+          const inputRow = document.createElement("div");
+          inputRow.className = "input-row";
+
+          const cargaDiv = document.createElement("div");
+          const cargaLabel = document.createElement("label");
+          cargaLabel.textContent = "Carga (kg)";
+          const cargaInput = document.createElement("input");
+          cargaInput.type = "number";
+          cargaInput.inputMode = "decimal";
+          cargaInput.placeholder = "Ex: 80";
+          cargaDiv.appendChild(cargaLabel);
+          cargaDiv.appendChild(cargaInput);
+
+          const repsDiv = document.createElement("div");
+          const repsLabel = document.createElement("label");
+          repsLabel.textContent = "Reps";
+          const repsInput = document.createElement("input");
+          repsInput.type = "number";
+          repsInput.inputMode = "numeric";
+          repsInput.placeholder = "Ex: 10";
+          repsDiv.appendChild(repsLabel);
+          repsDiv.appendChild(repsInput);
+
+          inputRow.appendChild(cargaDiv);
+          inputRow.appendChild(repsDiv);
+
+          const timerDiv = document.createElement("div");
+          timerDiv.className = "timer";
+
+          const timerDisplay = document.createElement("span");
+          timerDisplay.className = "timer-display";
+          timerDisplay.textContent = "01:30";
+
+          const timerBtn = document.createElement("button");
+          timerBtn.textContent = "Cronômetro 1:30";
+          timerBtn.addEventListener("click", () => {
+            iniciarTimer(timerDisplay);
+          });
+
+          timerDiv.appendChild(timerDisplay);
+          timerDiv.appendChild(timerBtn);
+
+          const salvarBtn = document.createElement("button");
+          salvarBtn.className = "btn-primary";
+          salvarBtn.style.marginTop = "6px";
+          salvarBtn.textContent = "Salvar";
+          salvarBtn.addEventListener("click", () => {
+            const dados = {
+              carga: cargaInput.value,
+              reps: repsInput.value
+            };
+            salvarExercicio(treino.id, ex.id, dados);
+          });
+
+          const dadosSalvos = carregarExercicio(treino.id, ex.id);
+          if (dadosSalvos) {
+            if (dadosSalvos.carga !== undefined) {
+              cargaInput.value = dadosSalvos.carga;
+            }
+            if (dadosSalvos.reps !== undefined) {
+              repsInput.value = dadosSalvos.reps;
+            }
+          }
+
+          card.appendChild(titulo);
+          card.appendChild(inputRow);
+          card.appendChild(timerDiv);
+          card.appendChild(salvarBtn);
+
+          exerciciosList.appendChild(card);
+        });
+      }
+
+      renderTreinos();
+    });
+  </script>
+</body>
+</html>
