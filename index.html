@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <title>Meus Treinos</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <style>
     * {
       box-sizing: border-box;
@@ -12,9 +13,9 @@
     }
 
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #111;
-      color: #f5f5f5;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI";
+      background: #0d0d0d;
+      color: #f2f2f2;
     }
 
     .app {
@@ -25,90 +26,125 @@
 
     header {
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
 
     h1 {
-      font-size: 1.6rem;
-      margin-bottom: 4px;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fff;
     }
 
     h2 {
-      font-size: 1.2rem;
-      margin-bottom: 12px;
+      font-size: 1.3rem;
+      margin-bottom: 16px;
+      color: #d6d6d6;
     }
 
     .list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 12px;
     }
 
     .card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0px 0px 6px #0003;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .input-row label {
+      font-size: 0.85rem;
+      color: #aaa;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .input-row input {
+      width: 100%;
+      padding: 6px 8px;
       border-radius: 8px;
-      padding: 12px;
-      background: #1e1e1e;
-      border: 1px solid #333;
+      border: 1px solid #3a3a3a;
+      background: #0f0f0f;
+      color: #fff;
+      font-size: 0.9rem;
     }
 
     button {
       border: none;
-      border-radius: 6px;
-      padding: 8px 12px;
-      font-size: 0.95rem;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 1rem;
       cursor: pointer;
     }
 
     .btn-primary {
       background: #2563eb;
       color: #fff;
+      font-weight: 600;
     }
 
     .btn-primary:active {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
     .back-btn {
-      margin-bottom: 8px;
-      background: #444;
-      color: #fff;
-    }
-
-    .input-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-      margin-bottom: 8px;
-    }
-
-    .input-row label {
-      font-size: 0.8rem;
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    .input-row input {
-      width: 100%;
-      padding: 4px 6px;
-      border-radius: 4px;
-      border: 1px solid #555;
-      background: #111;
-      color: #f5f5f5;
-      font-size: 0.9rem;
+      background: #333;
+      color: #eee;
+      margin-bottom: 12px;
     }
 
     .timer {
-      margin-top: 6px;
+      margin-top: 10px;
       display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .timer-display {
-      min-width: 52px;
+      min-width: 70px;
+      padding: 6px 0;
+      background: #111;
       text-align: center;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #333;
       font-variant-numeric: tabular-nums;
+    }
+
+    .timer-menu {
+      background: #1f1f1f;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .timer-menu button {
+      background: #333;
+      color: #fff;
+      padding: 8px;
+      border-radius: 6px;
+    }
+
+    .timer-menu button:active {
+      transform: scale(0.96);
     }
 
     .hidden {
@@ -116,6 +152,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="app">
     <header>
@@ -123,24 +160,24 @@
     </header>
 
     <main>
-      <!-- Tela 1: lista de treinos -->
+
       <section id="treinos-view">
         <h2>Escolha o treino</h2>
         <div id="treinos-list" class="list"></div>
       </section>
 
-      <!-- Tela 2: exercícios de um treino -->
       <section id="exercicios-view" class="hidden">
         <button id="back-to-treinos" class="back-btn">← Voltar</button>
         <h2 id="treino-nome"></h2>
         <div id="exercicios-list" class="list"></div>
       </section>
+
     </main>
   </div>
 
-  <script>
-    // Definição dos treinos e exercícios (versão simples)
-   const treinos = [
+<script>
+
+const treinos = [
   {
     id: "costas_ombro_triceps",
     nome: "Costas, ombro e tríceps",
@@ -194,175 +231,177 @@
   }
 ];
 
-    let currentTreino = null;
+let currentTreino = null;
 
-    document.addEventListener("DOMContentLoaded", () => {
-      const treinosView = document.getElementById("treinos-view");
-      const exerciciosView = document.getElementById("exercicios-view");
-      const treinosList = document.getElementById("treinos-list");
-      const exerciciosList = document.getElementById("exercicios-list");
-      const treinoNome = document.getElementById("treino-nome");
-      const backBtn = document.getElementById("back-to-treinos");
+document.addEventListener("DOMContentLoaded", () => {
+  const treinosView = document.getElementById("treinos-view");
+  const exerciciosView = document.getElementById("exercicios-view");
+  const treinosList = document.getElementById("treinos-list");
+  const exerciciosList = document.getElementById("exercicios-list");
+  const treinoNome = document.getElementById("treino-nome");
+  const backBtn = document.getElementById("back-to-treinos");
 
-      function renderTreinos() {
-        treinosList.innerHTML = "";
+  function renderTreinos() {
+    treinosList.innerHTML = "";
+    treinos.forEach((treino) => {
+      const btn = document.createElement("button");
+      btn.className = "card btn-primary";
+      btn.textContent = treino.nome;
+      btn.onclick = () => abrirTreino(treino.id);
+      treinosList.appendChild(btn);
+    });
+  }
 
-        treinos.forEach((treino) => {
-          const btn = document.createElement("button");
-          btn.className = "card btn-primary";
-          btn.textContent = treino.nome;
-          btn.addEventListener("click", () => abrirTreino(treino.id));
-          treinosList.appendChild(btn);
-        });
+  function abrirTreino(treinoId) {
+    currentTreino = treinos.find(t => t.id === treinoId);
+    treinoNome.textContent = currentTreino.nome;
+    renderExercicios(currentTreino);
+    treinosView.classList.add("hidden");
+    exerciciosView.classList.remove("hidden");
+  }
+
+  backBtn.onclick = () => {
+    exerciciosView.classList.add("hidden");
+    treinosView.classList.remove("hidden");
+  };
+
+  function salvarExercicio(treinoId, exercicioId, dados) {
+    localStorage.setItem(`treino_${treinoId}_exercicio_${exercicioId}`, JSON.stringify(dados));
+  }
+
+  function carregarExercicio(treinoId, exercicioId) {
+    const raw = localStorage.getItem(`treino_${treinoId}_exercicio_${exercicioId}`);
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch { return null; }
+  }
+
+  function formatarTempo(segundos) {
+    const m = String(Math.floor(segundos / 60)).padStart(2, "0");
+    const s = String(segundos % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  // NOVO TIMER FLEXÍVEL
+  function iniciarTimer(displayEl, segundos) {
+    let restante = segundos;
+
+    if (displayEl.dataset.timerId) {
+      clearInterval(Number(displayEl.dataset.timerId));
+    }
+
+    displayEl.textContent = formatarTempo(restante);
+
+    const id = setInterval(() => {
+      restante--;
+      if (restante <= 0) {
+        clearInterval(id);
+        displayEl.textContent = "00:00";
+        displayEl.dataset.timerId = "";
+      } else {
+        displayEl.textContent = formatarTempo(restante);
+      }
+    }, 1000);
+
+    displayEl.dataset.timerId = String(id);
+  }
+
+  function renderExercicios(treino) {
+    exerciciosList.innerHTML = "";
+
+    treino.exercicios.forEach(ex => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const titulo = document.createElement("div");
+      titulo.className = "card-title";
+      titulo.textContent = ex.nome;
+
+      const inputRow = document.createElement("div");
+      inputRow.className = "input-row";
+
+      const cargaDiv = document.createElement("div");
+      cargaDiv.innerHTML = `
+        <label>Carga (kg)</label>
+        <input type="number" placeholder="Ex: 80">
+      `;
+
+      const repsDiv = document.createElement("div");
+      repsDiv.innerHTML = `
+        <label>Reps</label>
+        <input type="number" placeholder="Ex: 10">
+      `;
+
+      inputRow.appendChild(cargaDiv);
+      inputRow.appendChild(repsDiv);
+
+      const dadosSalvos = carregarExercicio(treino.id, ex.id);
+      if (dadosSalvos) {
+        cargaDiv.querySelector("input").value = dadosSalvos.carga || "";
+        repsDiv.querySelector("input").value = dadosSalvos.reps || "";
       }
 
-      function abrirTreino(treinoId) {
-        currentTreino = treinos.find((t) => t.id === treinoId);
-        if (!currentTreino) return;
+      const timerDiv = document.createElement("div");
+      timerDiv.className = "timer";
 
-        treinoNome.textContent = currentTreino.nome;
-        renderExercicios(currentTreino);
-        treinosView.classList.add("hidden");
-        exerciciosView.classList.remove("hidden");
-      }
+      const timerDisplay = document.createElement("span");
+      timerDisplay.className = "timer-display";
+      timerDisplay.textContent = "00:00";
 
-      backBtn.addEventListener("click", () => {
-        exerciciosView.classList.add("hidden");
-        treinosView.classList.remove("hidden");
+      const timerBtn = document.createElement("button");
+      timerBtn.textContent = "Timer ⏱️";
+
+      const menu = document.createElement("div");
+      menu.className = "timer-menu";
+
+      const tempos = [
+        { label: "0:45", valor: 45 },
+        { label: "1:00", valor: 60 },
+        { label: "1:30", valor: 90 },
+        { label: "2:00", valor: 120 },
+        { label: "3:00", valor: 180 }
+      ];
+
+      tempos.forEach(t => {
+        const b = document.createElement("button");
+        b.textContent = t.label;
+        b.onclick = () => {
+          menu.style.display = "none";
+          iniciarTimer(timerDisplay, t.valor);
+        };
+        menu.appendChild(b);
       });
 
-      function salvarExercicio(treinoId, exercicioId, dados) {
-        const key = `treino_${treinoId}_exercicio_${exercicioId}`;
-        localStorage.setItem(key, JSON.stringify(dados));
-      }
+      timerBtn.onclick = () => {
+        menu.style.display = menu.style.display === "flex" ? "none" : "flex";
+      };
 
-      function carregarExercicio(treinoId, exercicioId) {
-        const key = `treino_${treinoId}_exercicio_${exercicioId}`;
-        const raw = localStorage.getItem(key);
-        if (!raw) return null;
+      timerDiv.appendChild(timerDisplay);
+      timerDiv.appendChild(timerBtn);
+      timerDiv.appendChild(menu);
 
-        try {
-          return JSON.parse(raw);
-        } catch {
-          return null;
-        }
-      }
-
-      function formatarTempo(segundos) {
-        const m = String(Math.floor(segundos / 60)).padStart(2, "0");
-        const s = String(segundos % 60).padStart(2, "0");
-        return `${m}:${s}`;
-      }
-
-      function iniciarTimer(displayEl) {
-        const DURACAO = 90; // 1:30
-        let restante = DURACAO;
-
-        if (displayEl.dataset.timerId) {
-          clearInterval(Number(displayEl.dataset.timerId));
-        }
-
-        displayEl.textContent = formatarTempo(restante);
-
-        const id = setInterval(() => {
-          restante--;
-          if (restante <= 0) {
-            clearInterval(id);
-            displayEl.textContent = "00:00";
-            displayEl.dataset.timerId = "";
-            return;
-          }
-          displayEl.textContent = formatarTempo(restante);
-        }, 1000);
-
-        displayEl.dataset.timerId = String(id);
-      }
-
-      function renderExercicios(treino) {
-        exerciciosList.innerHTML = "";
-
-        treino.exercicios.forEach((ex) => {
-          const card = document.createElement("div");
-          card.className = "card";
-
-          const titulo = document.createElement("div");
-          titulo.textContent = ex.nome;
-
-          const inputRow = document.createElement("div");
-          inputRow.className = "input-row";
-
-          const cargaDiv = document.createElement("div");
-          const cargaLabel = document.createElement("label");
-          cargaLabel.textContent = "Carga (kg)";
-          const cargaInput = document.createElement("input");
-          cargaInput.type = "number";
-          cargaInput.inputMode = "decimal";
-          cargaInput.placeholder = "Ex: 80";
-          cargaDiv.appendChild(cargaLabel);
-          cargaDiv.appendChild(cargaInput);
-
-          const repsDiv = document.createElement("div");
-          const repsLabel = document.createElement("label");
-          repsLabel.textContent = "Reps";
-          const repsInput = document.createElement("input");
-          repsInput.type = "number";
-          repsInput.inputMode = "numeric";
-          repsInput.placeholder = "Ex: 10";
-          repsDiv.appendChild(repsLabel);
-          repsDiv.appendChild(repsInput);
-
-          inputRow.appendChild(cargaDiv);
-          inputRow.appendChild(repsDiv);
-
-          const timerDiv = document.createElement("div");
-          timerDiv.className = "timer";
-
-          const timerDisplay = document.createElement("span");
-          timerDisplay.className = "timer-display";
-          timerDisplay.textContent = "01:30";
-
-          const timerBtn = document.createElement("button");
-          timerBtn.textContent = "Cronômetro 1:30";
-          timerBtn.addEventListener("click", () => {
-            iniciarTimer(timerDisplay);
-          });
-
-          timerDiv.appendChild(timerDisplay);
-          timerDiv.appendChild(timerBtn);
-
-          const salvarBtn = document.createElement("button");
-          salvarBtn.className = "btn-primary";
-          salvarBtn.style.marginTop = "6px";
-          salvarBtn.textContent = "Salvar";
-          salvarBtn.addEventListener("click", () => {
-            const dados = {
-              carga: cargaInput.value,
-              reps: repsInput.value
-            };
-            salvarExercicio(treino.id, ex.id, dados);
-          });
-
-          const dadosSalvos = carregarExercicio(treino.id, ex.id);
-          if (dadosSalvos) {
-            if (dadosSalvos.carga !== undefined) {
-              cargaInput.value = dadosSalvos.carga;
-            }
-            if (dadosSalvos.reps !== undefined) {
-              repsInput.value = dadosSalvos.reps;
-            }
-          }
-
-          card.appendChild(titulo);
-          card.appendChild(inputRow);
-          card.appendChild(timerDiv);
-          card.appendChild(salvarBtn);
-
-          exerciciosList.appendChild(card);
+      const salvarBtn = document.createElement("button");
+      salvarBtn.className = "btn-primary";
+      salvarBtn.style.marginTop = "10px";
+      salvarBtn.textContent = "Salvar";
+      salvarBtn.onclick = () => {
+        salvarExercicio(treino.id, ex.id, {
+          carga: cargaDiv.querySelector("input").value,
+          reps: repsDiv.querySelector("input").value
         });
-      }
+      };
 
-      renderTreinos();
+      card.appendChild(titulo);
+      card.appendChild(inputRow);
+      card.appendChild(timerDiv);
+      card.appendChild(salvarBtn);
+
+      exerciciosList.appendChild(card);
     });
-  </script>
+  }
+
+  renderTreinos();
+});
+</script>
+
 </body>
 </html>
